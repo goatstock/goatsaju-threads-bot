@@ -1,0 +1,23 @@
+name: threads-auto-post
+on:
+  schedule:
+    - cron: "*/15 * * * *"   # 15분마다
+  workflow_dispatch: {}       # 폰에서 수동 실행(시험) 버튼
+permissions:
+  contents: write
+concurrency: { group: threads-post, cancel-in-progress: false }
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: post one
+        env:
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+        run: python3 bot.py
+      - name: save state
+        run: |
+          git config user.name "goat-threads-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add state.json link_log.txt 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "post $(date -u +%FT%TZ)" && git push)
