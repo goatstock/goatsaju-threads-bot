@@ -1,7 +1,7 @@
 name: threads-auto-post
 on:
   schedule:
-    - cron: "*/15 * * * *"   # 15분마다
+    - cron: "*/30 * * * *"   # 15분마다
   workflow_dispatch: {}       # 폰에서 수동 실행(시험) 버튼
 permissions:
   contents: write
