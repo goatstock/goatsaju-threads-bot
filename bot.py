@@ -29,6 +29,9 @@ def main():
     if state.get('paused'):
         print('일시정지 상태(state.json paused=true) — 게시 안 함'); return
     now = datetime.datetime.now(KST)
+    ra = state.get('resume_at')
+    if ra and now < datetime.datetime.fromisoformat(ra):
+        print('휴식 중 → 재개 시각', ra); return
     last = state.get('last', {}).get('at')
     if last and (now - datetime.datetime.fromisoformat(last)).total_seconds() < 50 * 60:
         print('직전 게시 50분 안 됨 → 건너뜀(중복 실행 방지)'); return
