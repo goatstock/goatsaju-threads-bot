@@ -8,6 +8,7 @@ import json, os, sys, time, datetime, urllib.request, urllib.parse
 API = "https://graph.threads.net/v1.0"
 KST = datetime.timezone(datetime.timedelta(hours=9))
 HERE = os.path.dirname(os.path.abspath(__file__))
+ASK = ['너는 무슨 일간이야? 댓글로 알려줘 👇', '이거 맞는 것 같아? 내 경험 댓글로 👇', '주변에 이런 사람 있어? 태그해 봐 👇', '내 일간 모르면 답글 링크에서 1분이면 나와 👇', '공감되면 저장해 두고, 아니면 이유 댓글로 👇']
 BAN = ['로또', '번호', '당첨', '들어온다', '들어오는', '확실', '무조건', '대박', '보장', '공포', '참고용']
 
 
@@ -28,11 +29,15 @@ def main():
     if state.get('paused'):
         print('일시정지 상태(state.json paused=true) — 게시 안 함'); return
     now = datetime.datetime.now(KST)
+    last = state.get('last', {}).get('at')
+    if last and (now - datetime.datetime.fromisoformat(last)).total_seconds() < 50 * 60:
+        print('직전 게시 50분 안 됨 → 건너뜀(중복 실행 방지)'); return
     i = state['next'] % len(posts)
     p = posts[i]
     code = 'th_a' + now.strftime('%y%m%d%H%M')          # 예) th_a2611291415 (14자, 시각 기반이라 재사용 없음)
     link = f'goatsaju.com/th/{code}'
-    text = f"{p['hook']}\n\n{p['body']}\n\n무료 사주 확인 👉 {link}"
+    ask = ASK[i % len(ASK)]
+    text = f"{p['hook']}\n\n{p['body']}\n\n{ask}"   # 본문엔 링크 없음(외부 링크 노출 감소 방지) → 링크는 답글로
     bad = [w for w in BAN if w in text]
     if bad:
         print('금지어 포함 → 건너뜀', bad); state['next'] = i + 1; save(state); return
@@ -45,6 +50,13 @@ def main():
     time.sleep(5)
     r = call(f'{API}/me/threads_publish', {'creation_id': c['id'], 'access_token': token})
     print('게시 완료', r.get('id'), p['topic'], code)
+    try:
+        time.sleep(20)
+        c2 = call(f'{API}/me/threads', {'media_type': 'TEXT', 'reply_to_id': r['id'], 'text': f'내 사주 51만 8천 개 중 몇 위인지 무료로 보기 👉 {link}', 'access_token': token})
+        time.sleep(5)
+        call(f'{API}/me/threads_publish', {'creation_id': c2['id'], 'access_token': token})
+    except Exception as e:
+        print('링크 답글 실패', e)
 
     state['next'] = i + 1
     state['last'] = {'at': now.isoformat(timespec='minutes'), 'id': r.get('id'), 'code': code}
