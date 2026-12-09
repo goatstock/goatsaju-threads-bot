@@ -40,7 +40,7 @@ def main():
     code = 'th_a' + now.strftime('%y%m%d%H%M')          # 예) th_a2611291415 (14자, 시각 기반이라 재사용 없음)
     link = f'goatsaju.com/th/{code}'
     ask = ASK[i % len(ASK)]
-    text = f"{p['hook']}\n\n{p['body']}\n\n{ask}"   # 본문엔 링크 없음(외부 링크 노출 감소 방지) → 링크는 답글로
+    text = f"{p['hook']}\n\n{p['body']}"   # 본문엔 링크 없음(외부 링크 노출 감소 방지) → 링크는 답글로
     bad = [w for w in BAN if w in text]
     if bad:
         print('금지어 포함 → 건너뜀', bad); state['next'] = i + 1; save(state); return
