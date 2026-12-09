@@ -1,33 +1,24 @@
 name: threads-loop-post
 on:
   schedule:
-    - cron: "13 */6 * * *"   # 예비 재시작(6시간마다) — 평소엔 아래 연속 실행이 이어 감
+    - cron: "3 0,3,10,13 * * *"   # 하루 4개: 09:03 12:03 19:03 22:03 KST
   workflow_dispatch: {}
 permissions:
   contents: write
-  actions: write
 concurrency: { group: threads-loop, cancel-in-progress: false }
 jobs:
   post:
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: post every 60 min (about 5h)
+      - name: post once
         env:
           THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
         run: |
           git config user.name "goat-threads-bot"
           git config user.email "bot@users.noreply.github.com"
-          for i in $(seq 1 5); do
-            git pull -q --rebase || true
-            python3 bot.py || echo "post failed"
-            git add state.json link_log.txt
-            git diff --cached --quiet || (git commit -q -m "post $(date -u +%FT%TZ)" && git push -q) || echo "push failed"
-            if [ "$i" -lt 5 ]; then sleep 3600; fi
-          done
-      - name: start next round
-        if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run loop.yml --repo "$GITHUB_REPOSITORY" --ref main
+          git pull -q --rebase || true
+          python3 bot.py || echo "post failed"
+          git add state.json link_log.txt
+          git diff --cached --quiet || (git commit -q -m "post $(date -u +%FT%TZ)" && git push -q) || echo "push failed"
