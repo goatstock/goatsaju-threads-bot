@@ -12,10 +12,18 @@ ASK = ['너는 무슨 일간이야? 댓글로 알려줘 👇', '이거 맞는 �
 BAN = ['로또', '번호', '당첨', '들어온다', '들어오는', '확실', '무조건', '대박', '보장', '공포', '참고용']
 
 
+def token_mask():
+    return os.environ.get('THREADS_TOKEN') or '@@none@@'
+
+
 def call(url, data=None):
     req = urllib.request.Request(url, data=urllib.parse.urlencode(data).encode() if data else None)
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return json.loads(r.read().decode())
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return json.loads(r.read().decode())
+    except urllib.error.HTTPError as e:
+        print('API 오류', e.code, e.read().decode()[:300].replace(token_mask(), '***'))
+        raise
 
 
 def load(name, default):
