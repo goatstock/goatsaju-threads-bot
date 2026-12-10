@@ -1,7 +1,7 @@
 name: threads-loop-post
 on:
   schedule:
-    - cron: "3 0,3,10,13 * * *"   # 하루 4개: 09:03 12:03 19:03 22:03 KST
+    - cron: "3 * * * *"   # 1시간에 1개 (회장님 지시 12/10 13:07)
   workflow_dispatch: {}
 permissions:
   contents: write
