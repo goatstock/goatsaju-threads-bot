@@ -41,8 +41,8 @@ def main():
     if ra and now < datetime.datetime.fromisoformat(ra):
         print('휴식 중 → 재개 시각', ra); return
     last = state.get('last', {}).get('at')
-    if last and (now - datetime.datetime.fromisoformat(last)).total_seconds() < 50 * 60:
-        print('직전 게시 50분 안 됨 → 건너뜀(중복 실행 방지)'); return
+    if last and (now - datetime.datetime.fromisoformat(last)).total_seconds() < 40 * 60:
+        print('직전 게시 40분 안 됨 → 건너뜀(중복 실행 방지)'); return
     i = state['next'] % len(posts)
     p = posts[i]
     code = 'th_a' + now.strftime('%y%m%d%H%M')          # 예) th_a2611291415 (14자, 시각 기반이라 재사용 없음)
