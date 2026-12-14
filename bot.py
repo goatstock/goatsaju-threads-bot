@@ -43,7 +43,9 @@ def main():
     last = state.get('last', {}).get('at')
     if last and (now - datetime.datetime.fromisoformat(last)).total_seconds() < 40 * 60:
         print('직전 게시 40분 안 됨 → 건너뜀(중복 실행 방지)'); return
-    i = state['next'] % len(posts)
+    if state['next'] >= len(posts):
+        print('준비된 원고를 모두 올림 → 새 원고가 추가될 때까지 대기'); return
+    i = state['next']
     p = posts[i]
     code = p.get('code') or ('th_a' + now.strftime('%y%m%d%H%M'))   # 원고에 코드가 있으면 그 코드 사용
     link = f'goatsaju.com/th/{code}'
