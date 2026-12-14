@@ -45,10 +45,10 @@ def main():
         print('직전 게시 40분 안 됨 → 건너뜀(중복 실행 방지)'); return
     i = state['next'] % len(posts)
     p = posts[i]
-    code = 'th_a' + now.strftime('%y%m%d%H%M')          # 예) th_a2611291415 (14자, 시각 기반이라 재사용 없음)
+    code = p.get('code') or ('th_a' + now.strftime('%y%m%d%H%M'))   # 원고에 코드가 있으면 그 코드 사용
     link = f'goatsaju.com/th/{code}'
     ask = ASK[i % len(ASK)]
-    text = f"{p['hook']}\n\n{p['body']}\n\n무료 확인은 프로필 링크에서"   # 본문엔 직접 링크 없음(노출 감소 방지) → 프로필 링크 안내
+    text = (f"{p['hook']}\n\n{p['body']}" if p.get('hook') else p['body'])   # 원고 본문 끝에 링크가 이미 들어 있음
     bad = [w for w in BAN if w in text]
     if bad:
         print('금지어 포함 → 건너뜀', bad); state['next'] = i + 1; save(state); return
