@@ -61,13 +61,7 @@ def main():
     time.sleep(5)
     r = call(f'{API}/me/threads_publish', {'creation_id': c['id'], 'access_token': token})
     print('게시 완료', r.get('id'), p['topic'], code)
-    try:
-        time.sleep(20)
-        c2 = call(f'{API}/me/threads', {'media_type': 'TEXT', 'reply_to_id': r['id'], 'text': f'내 사주 51만 8천 개 중 몇 위인지 무료로 보기 👉 {link}', 'access_token': token})
-        time.sleep(5)
-        call(f'{API}/me/threads_publish', {'creation_id': c2['id'], 'access_token': token})
-    except Exception as e:
-        print('링크 답글 실패', e)
+    # 자동 링크 답글 제거(회장님 지시 2026-12-12): 더 이상 달지 않음
 
     state['next'] = i + 1
     state['last'] = {'at': now.isoformat(timespec='minutes'), 'id': r.get('id'), 'code': code}
